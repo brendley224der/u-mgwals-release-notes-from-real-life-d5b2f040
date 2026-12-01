@@ -16,13 +16,19 @@ MAX_CHARS = 160
 
 
 def validate(text):
-    """Gate: 1-160 characters of UTF-8 text, not only whitespace, one line."""
+    """Gate: 1-160 characters of UTF-8 text, not only whitespace, one line.
+
+    Also rejects leading/trailing whitespace: a stray space would waste
+    characters and the judge reads the line exactly as submitted.
+    """
     if not isinstance(text, str):
         raise TypeError("entry must be text")
     if not 1 <= len(text) <= MAX_CHARS:
         raise ValueError("entry must be 1-160 characters, got %d" % len(text))
     if not text.strip():
         raise ValueError("entry must not be only whitespace")
+    if text != text.strip():
+        raise ValueError("entry must not start or end with whitespace")
     if "\n" in text or "\r" in text:
         raise ValueError("entry must be exactly one line")
     text.encode("utf-8")
@@ -36,7 +42,7 @@ def main():
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(line)
-    print("wrote %d chars to %s" % (len(line), path))
+    print("wrote %d/%d chars to %s" % (len(line), MAX_CHARS, path))
 
 
 if __name__ == "__main__":
